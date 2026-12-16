@@ -227,3 +227,33 @@ fn postgres_from_sql_numeric_rounding_controls() {
         assert_eq!(actual, Decimal::from_str(expected).unwrap());
     }
 }
+
+#[test]
+fn postgres_from_sql_numeric_keeps_the_closer_value_at_the_mantissa_limit() {
+    use core::str::FromStr;
+    use postgres::types::{FromSql, Kind, Type};
+    use rust_decimal::Decimal;
+
+    // The first case is 7922816251426433759354395033.551: the largest mantissa at scale 1
+    // (7922816251426433759354395033.5) is closer than the scale 0 rounding. The second case is
+    // 7922816251426433759354395033.9999, where the scale 0 rounding is closer instead.
+    let cases: &[(&[u16], &str)] = &[
+        (
+            &[8, 6, 0, 3, 7922, 8162, 5142, 6433, 7593, 5439, 5033, 5510],
+            "7922816251426433759354395033.5",
+        ),
+        (
+            &[8, 6, 0, 4, 7922, 8162, 5142, 6433, 7593, 5439, 5033, 9999],
+            "7922816251426433759354395034",
+        ),
+    ];
+    let ty = Type::new("".into(), 0, Kind::Simple, "".into());
+    for (words, expected) in cases {
+        let mut raw = Vec::new();
+        for word in *words {
+            raw.extend_from_slice(&word.to_be_bytes());
+        }
+        let actual = Decimal::from_sql(&ty, &raw).unwrap();
+        assert_eq!(actual, Decimal::from_str(expected).unwrap());
+    }
+}

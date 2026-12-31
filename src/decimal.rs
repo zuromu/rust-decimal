@@ -1089,7 +1089,7 @@ impl Decimal {
                 | ((bytes[1] as u32) << 8)
                 | ((bytes[2] as u32) << 16)
                 | ((bytes[3] as u32) << 24))
-                & 0x801F_0000,
+                & 0x80FF_0000,
             lo: (bytes[4] as u32) | ((bytes[5] as u32) << 8) | ((bytes[6] as u32) << 16) | ((bytes[7] as u32) << 24),
             mid: (bytes[8] as u32) | ((bytes[9] as u32) << 8) | ((bytes[10] as u32) << 16) | ((bytes[11] as u32) << 24),
             hi: (bytes[12] as u32)
